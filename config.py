@@ -18,14 +18,14 @@ Toutes les constantes réglables sont centralisées ici.
 # ─────────────────────────────────────────────
 # PWM : direction & vitesse
 # ─────────────────────────────────────────────
-D_CENTRE = 7.5
-D_MAX_DROITE = 8.5
-D_MAX_GAUCHE = 6.5
-D_LEGER_DROITE = 8.0
-D_LEGER_GAUCHE = 7.0
+D_CENTRE = 3.0
+D_MAX_DROITE = 5.2
+D_MAX_GAUCHE = 0.8
+D_LEGER_DROITE = 4.0
+D_LEGER_GAUCHE = 2.0
 
 V_NEUTRE = 7.5
-V_LENT = 8.0
+V_LENT = 8.05
 
 # ─────────────────────────────────────────────
 # LiDAR
@@ -33,7 +33,7 @@ V_LENT = 8.0
 PORT_LIDAR = "/dev/ttyUSB0"
 BAUDRATE = 256000
 MAX_BUF_MEAS = 200
-DIST_MIN_VALIDE = 200
+DIST_MIN_VALIDE = 100
 
 # ─────────────────────────────────────────────
 # Seuils de décision en millimètres
@@ -41,7 +41,7 @@ DIST_MIN_VALIDE = 200
 STOP_FRONTAL = 250
 STOP_LATERAL = 250
 DANGER_PROCHE = 650
-ANTICIPATION = 1500
+ANTICIPATION = 1400
 
 # ─────────────────────────────────────────────
 # Zones angulaires LiDAR

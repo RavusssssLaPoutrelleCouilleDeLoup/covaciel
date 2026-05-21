@@ -66,6 +66,11 @@ class VoitureAutonome:
         """Initialise tous les composants matériels et réseau."""
         log.info("=== COVACIEL v2.0 — démarrage ===")
         self.pwm.initialiser()
+
+        # Mise au centre au démarrage (avant la première mesure LiDAR)
+        self.pwm.centrer_direction()
+        self.pwm.avancer_lentement()
+
         self.lidar.connecter()
         self.comm.start()
 

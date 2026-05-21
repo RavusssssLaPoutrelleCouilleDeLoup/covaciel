@@ -66,6 +66,11 @@ class DecisionSystem:
         Priorité : STOP > danger immédiat > anticipation > libre.
         """
 
+        # Gestion des concurrents sur la piste
+        # variation = distance_precedente - distance_actuelle
+        # if variation > nb   ---> c'est un mur, on fait comme d'hab
+        # else c'est une voiture, on s'arrete pas on continue normal ou alors on se decale un peu sur un côté, à voir!
+
         # Arrêt d'urgence
         # Condition : le code suivant s\'exécute uniquement si la condition est vraie
         if f < STOP_FRONTAL or l < STOP_LATERAL or r < STOP_LATERAL:
@@ -114,6 +119,7 @@ class DecisionSystem:
                 maintenant=maintenant,
                 pwm=pwm,
             )
+
 
         # Manoeuvre en cours
         # Condition : le code suivant s\'exécute uniquement si la condition est vraie
