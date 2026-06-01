@@ -1,14 +1,3 @@
-"""
-========================================================
-VERSION COMMENTÉE POUR RÉVISION BTS CIEL / PYTHON
-========================================================
-Ce fichier a été enrichi avec des commentaires afin de :
-- comprendre le rôle des imports
-- revoir la logique des classes et fonctions
-- comprendre les variables et états
-- réviser la structure d'un projet Python modulaire
-========================================================
-"""
 
 """
 Configuration globale du projet COVACIEL.
@@ -25,7 +14,44 @@ D_LEGER_DROITE = 4.0
 D_LEGER_GAUCHE = 2.0
 
 V_NEUTRE = 7.5
-V_LENT = 8.05
+V_LENT    = 7.8   # vitesse en virage serré / obstacle proche (< DANGER_PROCHE)
+V_MOYEN   = 7.85  # vitesse en anticipation / virage large  (< ANTICIPATION)
+V_RAPIDE  = 7.9  # vitesse voie libre                      (>= ANTICIPATION)
+
+# ─────────────────────────────────────────────
+# Navigation entre murs (centrage actif)
+# ─────────────────────────────────────────────
+# Si la différence gauche/droite dépasse ce seuil (mm), on corrige la trajectoire
+# pour se recentrer entre les deux bordures.
+CENTRAGE_SEUIL_MM = 150
+
+# Facteur de braquage proportionnel au déséquilibre (entre 0.0 et 1.0).
+# 1.0 = braquage max dès que le seuil est atteint. 0.3 = braquage doux.
+CENTRAGE_FACTEUR = 0.4
+
+# ─────────────────────────────────────────────
+# Budget marche arrière (règlement : 2 m max sur toute la course)
+# ─────────────────────────────────────────────
+# Vitesse de recul estimée en cm/s pour convertir le temps en distance.
+# À calibrer avec la valeur réelle mesurée sur la voiture.
+RECUL_VITESSE_CM_S = 12.0
+
+# Quota total de recul autorisé sur toute la course, en centimètres.
+RECUL_BUDGET_MAX_CM = 200.0
+
+# Le SRF10 communique en I2C. Il n'est utilisé que pendant une marche arrière.
+ULTRASON_ENABLED = True
+ULTRASON_I2C_BUS = 1
+ULTRASON_ADRESSE = 0x70
+ULTRASON_TEMPS_MESURE = 0.07
+ULTRASON_DISTANCE_MAX_CM = 300
+ULTRASON_DISTANCE_MIN_CM = 5
+
+# Seuils arrière en centimètres : si un obstacle est trop proche derrière,
+# on interdit la marche arrière et on reste au neutre.
+RECUL_DISTANCE_SECURITE_CM = 10
+RECUL_DISTANCE_RALENTIR_CM = 60
+V_RECUL_LENT = 7.1
 
 # ─────────────────────────────────────────────
 # LiDAR
@@ -60,6 +86,11 @@ T_CONTRE_BRAQUAGE = 0.25
 T_RETOUR_OPPOSE = 0.10
 T_RECENTRAGE = 1.50
 
+# Durée du braquage de dégagement après une marche arrière (en secondes).
+# La voiture tourne à fond dans le sens le plus libre pendant ce temps,
+# puis reprend la navigation normale. À ajuster selon la piste.
+T_DEGAGEMENT = 0.8
+
 # ─────────────────────────────────────────────
 # Réseau
 # ─────────────────────────────────────────────
@@ -67,29 +98,3 @@ BROKER_HOST = "10.118.73.210"
 MQTT_PORT = 1883
 TCP_PORT = 4000
 WS_PORT = 8765
-
-# ─────────────────────────────────────────────
-# Sécurité des communications
-# ─────────────────────────────────────────────
-# SECURITY_ENABLED = True active la vérification des commandes réseau.
-# Pour les tests locaux, tu peux temporairement mettre False.
-SECURITY_ENABLED = True
-
-# Clé API simple : elle permet d'éviter qu'un client inconnu envoie des commandes.
-# En vrai projet, cette valeur doit être changée et gardée secrète.
-API_KEY = "covaciel-bts-2026"
-
-# Secret utilisé pour calculer les signatures HMAC-SHA256.
-# Il doit être plus long qu'un simple mot de passe.
-HMAC_SECRET = "change-moi-secret-hmac-covaciel-2026"
-
-# TLS permet de chiffrer les échanges TCP/WebSocket.
-# Le certificat peut être généré avec scripts/generer_certificat_tls.sh.
-TLS_ENABLED = True
-TLS_CERT_FILE = "certs/covaciel_cert.pem"
-TLS_KEY_FILE = "certs/covaciel_key.pem"
-
-# MQTT sécurisé : port 8883 = MQTTS.
-# Mets MQTT_TLS_ENABLED à True uniquement si ton broker MQTT accepte TLS.
-MQTT_TLS_ENABLED = False
-MQTT_TLS_CA_CERT = "certs/covaciel_cert.pem"

@@ -1,14 +1,3 @@
-"""
-========================================================
-VERSION COMMENTÉE POUR RÉVISION BTS CIEL / PYTHON
-========================================================
-Ce fichier a été enrichi avec des commentaires afin de :
-- comprendre le rôle des imports
-- revoir la logique des classes et fonctions
-- comprendre les variables et états
-- réviser la structure d'un projet Python modulaire
-========================================================
-"""
 
 """
 Gestion du LiDAR : connexion, déconnexion et extraction des distances utiles.
@@ -38,17 +27,16 @@ from config import (
 
 log = logging.getLogger("covaciel")
 
-
 # Déclaration d\'une classe Python
 # Une classe permet de regrouper des variables et des fonctions
-class LidarManager:
+class LidarManager:  # Classe qui gère la connexion au LiDAR et l’extraction des distances utiles
     """Gère la connexion au LiDAR et le traitement des scans."""
 
     # Fonction / méthode principale
 
     # Cette fonction exécute une action précise du programme
 
-    def __init__(self, port: str = PORT_LIDAR, baudrate: int = BAUDRATE) -> None:
+    def __init__(self, port: str = PORT_LIDAR, baudrate: int = BAUDRATE) -> None:  # Fonction du programme
         self.port = port
         self.baudrate = baudrate
         self.lidar: RPLidar | None = None
@@ -57,7 +45,7 @@ class LidarManager:
 
     # Cette fonction exécute une action précise du programme
 
-    def connecter(self, retries: int = 3) -> None:
+    def connecter(self, retries: int = 3) -> None:  # Ouvre la connexion avec le matériel ou le service concerné
         """Tente de connecter le LiDAR avec plusieurs essais."""
         # Boucle for : permet de parcourir une liste ou répéter une action
         for tentative in range(1, retries + 1):
@@ -79,7 +67,7 @@ class LidarManager:
 
     # Cette fonction exécute une action précise du programme
 
-    def iter_scans(self, max_buf_meas: int):
+    def iter_scans(self, max_buf_meas: int):  # Renvoie les scans successifs produits par le LiDAR
         """Retourne l'itérateur de scans du LiDAR."""
         # Condition : le code suivant s\'exécute uniquement si la condition est vraie
         if not self.lidar:
@@ -90,7 +78,7 @@ class LidarManager:
 
     # Cette fonction exécute une action précise du programme
 
-    def lire_distances(self, scan) -> tuple[float, float, float]:
+    def lire_distances(self, scan) -> tuple[float, float, float]:  # Extrait les distances avant, gauche et droite à partir d’un scan LiDAR
         """
         Retourne les distances minimales détectées devant, à gauche et à droite.
         Résultat : (front, gauche, droite) en millimètres.
@@ -127,7 +115,7 @@ class LidarManager:
 
     # Cette fonction exécute une action précise du programme
 
-    def deconnecter(self) -> None:
+    def deconnecter(self) -> None:  # Ferme proprement la connexion avec le matériel ou le service concerné
         """Déconnecte proprement le LiDAR."""
         # Bloc try : on tente d\'exécuter du code potentiellement risqué
         try:

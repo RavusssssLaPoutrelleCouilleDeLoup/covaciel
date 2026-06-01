@@ -1,55 +1,34 @@
-"""
-========================================================
-VERSION COMMENTÉE POUR RÉVISION BTS CIEL / PYTHON
-========================================================
-Ce fichier a été enrichi avec des commentaires afin de :
-- comprendre le rôle des imports
-- revoir la logique des classes et fonctions
-- comprendre les variables et états
-- réviser la structure d'un projet Python modulaire
-========================================================
-"""
 
 """
 Classe principale de la voiture autonome.
 Elle remplace le gros fichier pilotage-auto.py.
 """
 
-# Importation des bibliothèques / modules nécessaires
 import time
-# Importation des bibliothèques / modules nécessaires
 import logging
-# Importation des bibliothèques / modules nécessaires
 from rplidar import RPLidarException
 
-# Importation des bibliothèques / modules nécessaires
-from config import MAX_BUF_MEAS
-# Importation des bibliothèques / modules nécessaires
+from config import MAX_BUF_MEAS, STOP_FRONTAL
 from hardware.pwm_controller import PWMController
-# Importation des bibliothèques / modules nécessaires
 from hardware.lidar_manager import LidarManager
-# Importation des bibliothèques / modules nécessaires
+from hardware.ultrason import UltrasonManager
 from navigation.machine_etats import MachineEtats
-# Importation des bibliothèques / modules nécessaires
 from navigation.decision import DecisionSystem
-# Importation des bibliothèques / modules nécessaires
 from communication.comm_manager import CommManager
 
 log = logging.getLogger("covaciel")
 
-
 # Déclaration d\'une classe Python
 # Une classe permet de regrouper des variables et des fonctions
-class VoitureAutonome:
+class VoitureAutonome:  # Classe principale qui coordonne les capteurs, la décision, les actionneurs et la communication
     """Orchestre le LiDAR, les PWM, la décision et la communication."""
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def __init__(self) -> None:
+    
+    
+    def __init__(self) -> None:  # Fonction du programme
         self.pwm = PWMController()
         self.lidar = LidarManager()
+        self.ultrason = UltrasonManager()
         self.machine_etats = MachineEtats()
         self.decision = DecisionSystem(self.machine_etats)
         self.comm = CommManager()
@@ -58,11 +37,9 @@ class VoitureAutonome:
         self.scans_sans_data = 0
         self.max_scans_vides = 10
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def initialiser(self) -> None:
+    
+    
+    def initialiser(self) -> None:  # Initialise les composants nécessaires avant le démarrage
         """Initialise tous les composants matériels et réseau."""
         log.info("=== COVACIEL v2.0 — démarrage ===")
         self.pwm.initialiser()
@@ -72,18 +49,16 @@ class VoitureAutonome:
         self.pwm.avancer_lentement()
 
         self.lidar.connecter()
+        self.ultrason.connecter()
         self.comm.start()
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def boucle_navigation(self) -> None:
+    
+    
+    def boucle_navigation(self) -> None:  # Fonction du programme
         """Boucle principale de navigation autonome."""
         log.info("Démarrage boucle de navigation")
 
-        # Boucle for : permet de parcourir une liste ou répéter une action
-
+        
         for scan in self.lidar.iter_scans(max_buf_meas=MAX_BUF_MEAS):
             maintenant = time.time()
 
@@ -96,6 +71,12 @@ class VoitureAutonome:
 
             f, l, r = self.lidar.lire_distances(scan)
 
+            # L'ultrason arrière est volontairement lu uniquement si l'avant est bloqué.
+            # Comme ça, il ne perturbe pas la navigation normale au LiDAR.
+            distance_arriere_cm = None
+            if f < STOP_FRONTAL:
+                distance_arriere_cm = self.ultrason.lire_distance_cm()
+
             mode = self.decision.decider(
                 f=f,
                 l=l,
@@ -103,6 +84,7 @@ class VoitureAutonome:
                 dir_prec=self.dir_prec,
                 maintenant=maintenant,
                 pwm=self.pwm,
+                distance_arriere_cm=distance_arriere_cm,
             )
 
             self.dir_prec = mode
@@ -114,15 +96,14 @@ class VoitureAutonome:
 
             print(
                 f"F:{int(f):4} L:{int(l):4} R:{int(r):4} | "
-                f"{mode:<12} | etape={self.machine_etats.etape}",
+                f"{mode:<12} | etape={self.machine_etats.etape} | "
+                f"recul={self.decision.recul_consomme_cm:5.1f}/200cm",
                 end="\r",
             )
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def _scan_valide(self, scan) -> bool:
+    
+    
+    def _scan_valide(self, scan) -> bool:  # Fonction du programme
         """Vérifie qu'un scan LiDAR contient des données."""
         # Condition : le code suivant s\'exécute uniquement si la condition est vraie
         if scan:
@@ -140,11 +121,9 @@ class VoitureAutonome:
 
         return False
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def demarrer(self) -> None:
+    
+    
+    def demarrer(self) -> None:  # Fonction du programme
         """Lance la voiture et garantit l'arrêt propre."""
         self.initialiser()
 
@@ -153,31 +132,27 @@ class VoitureAutonome:
         try:
             self.boucle_navigation()
 
-        # Bloc except : gestion des erreurs du programme
-
+        
         except KeyboardInterrupt:
             log.info("Arrêt demandé par l'utilisateur (Ctrl+C)")
 
-        # Bloc except : gestion des erreurs du programme
-
+        
         except RPLidarException as e:
             log.error(f"Erreur LiDAR critique : {e}")
 
-        # Bloc except : gestion des erreurs du programme
-
+        
         except Exception as e:
             log.critical(f"Erreur inattendue : {e}", exc_info=True)
 
         finally:
             self.arreter()
 
-    # Fonction / méthode principale
-
-    # Cette fonction exécute une action précise du programme
-
-    def arreter(self) -> None:
+    
+    
+    def arreter(self) -> None:  # Arrête proprement les PWM et remet le véhicule en état sûr
         """Arrête tous les composants proprement."""
         self.pwm.arreter()
         self.lidar.deconnecter()
+        self.ultrason.deconnecter()
         self.comm.stop()
         log.info("=== COVACIEL arrêté proprement ===")
